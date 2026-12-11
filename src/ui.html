@@ -125,6 +125,11 @@
   .window{font-size:12px;padding:6px 12px;background:#fef3c7;color:var(--warn)}
   .soon{text-align:center;padding:40px 20px}.soon .big{font-size:40px}
   [dir=auto]{unicode-bidi:plaintext}
+  .pwwrap{position:relative}
+  .pwwrap input{padding-right:44px}
+  .pwwrap .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:8px}
+  .pwwrap .eye:hover{background:#f1f3f8;color:var(--ink)}
+  .pwwrap .eye svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90%}
 </style>
 </head>
@@ -788,6 +793,31 @@
       <p class="muted">Contactez uniquement d’anciennes clientes ou des personnes qui ont accepté vos messages. Maximum 2 messages par offre. Commencez petit (200/jour) puis augmentez. Surveillez le taux de STOP dans Statistiques.</p>
     </div></div>`;
   }
+
+  /* ---------- show / hide password (eye) ---------- */
+  const EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function addEyes(root) {
+    root.querySelectorAll('input[type=password]:not([data-eye])').forEach((inp) => {
+      inp.dataset.eye = '1';
+      const wrap = document.createElement('div'); wrap.className = 'pwwrap';
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'eye'; btn.innerHTML = EYE;
+      btn.setAttribute('aria-label', 'Afficher le mot de passe'); btn.title = 'Afficher';
+      btn.onclick = () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_OFF : EYE;
+        btn.title = show ? 'Masquer' : 'Afficher';
+        btn.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        inp.focus();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+  addEyes(document);
+  new MutationObserver(() => addEyes(document)).observe(document.body, { childList: true, subtree: true });
 
   boot();
 })();
