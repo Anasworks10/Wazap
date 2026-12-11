@@ -1,8 +1,14 @@
 // D1 schema. Each statement MUST stay on a single line (D1 exec splits on newlines).
 export const SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS brands (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone_number_id TEXT NOT NULL UNIQUE, waba_id TEXT, token_enc TEXT, template_name TEXT, template_lang TEXT DEFAULT 'ar', auto_reply TEXT, stop_reply TEXT, quick_replies TEXT, daily_limit INTEGER DEFAULT 250, per_minute INTEGER DEFAULT 20, created_at INTEGER);",
+  "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);",
+  "CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, plan TEXT DEFAULT 'pro', status TEXT DEFAULT 'trial', trial_ends INTEGER, phone TEXT, created_at INTEGER);",
+  "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL, name TEXT, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL, role TEXT DEFAULT 'owner', is_superadmin INTEGER DEFAULT 0, created_at INTEGER, last_login INTEGER);",
+  "CREATE TABLE IF NOT EXISTS login_attempts (k TEXT PRIMARY KEY, n INTEGER, since INTEGER);",
+  "CREATE TABLE IF NOT EXISTS brands (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL, name TEXT NOT NULL, color TEXT DEFAULT '#7c3aed', phone_number_id TEXT UNIQUE, waba_id TEXT, display_phone TEXT, token_enc TEXT, app_secret_enc TEXT, template_name TEXT, template_lang TEXT DEFAULT 'ar', auto_reply TEXT, stop_reply TEXT, quick_replies TEXT, daily_limit INTEGER DEFAULT 250, per_minute INTEGER DEFAULT 20, created_at INTEGER);",
+  "CREATE INDEX IF NOT EXISTS idx_brands_account ON brands(account_id);",
   "CREATE TABLE IF NOT EXISTS customers (id INTEGER PRIMARY KEY AUTOINCREMENT, brand_id INTEGER NOT NULL, name TEXT, phone TEXT NOT NULL, grp TEXT DEFAULT '', status TEXT DEFAULT 'ok', created_at INTEGER, UNIQUE(brand_id, phone));",
   "CREATE TABLE IF NOT EXISTS campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT, brand_id INTEGER NOT NULL, name TEXT, grp TEXT DEFAULT '', template_name TEXT, template_lang TEXT, status TEXT DEFAULT 'draft', note TEXT, created_at INTEGER, started_at INTEGER);",
+  "CREATE INDEX IF NOT EXISTS idx_campaigns_status ON campaigns(status, id);",
   "CREATE TABLE IF NOT EXISTS sends (id INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id INTEGER NOT NULL, brand_id INTEGER NOT NULL, customer_id INTEGER NOT NULL, phone TEXT NOT NULL, status TEXT DEFAULT 'pending', wa_msg_id TEXT, error TEXT, created_at INTEGER, sent_at INTEGER);",
   "CREATE INDEX IF NOT EXISTS idx_sends_campaign ON sends(campaign_id, status);",
   "CREATE INDEX IF NOT EXISTS idx_sends_wamid ON sends(wa_msg_id);",
