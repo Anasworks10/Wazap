@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Wazap</title>
+<style>
+  :root{
+    --bg:#f4f5f8; --card:#fff; --ink:#14213d; --muted:#6b7280; --line:#e5e7eb;
+    --brand:#14213d; --accent:#25a86b; --accent-ink:#fff; --warn:#b45309; --bad:#b91c1c;
+    --in:#ffffff; --out:#dcf5e7; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--ink)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .hidden{display:none!important}
+  /* login */
+  #login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  #login .box{background:var(--card);border-radius:var(--radius);padding:28px;width:100%;max-width:360px;box-shadow:0 6px 30px rgba(20,33,61,.08)}
+  .logo{font-weight:800;font-size:26px;letter-spacing:-.5px}
+  .logo span{color:var(--accent)}
+  /* layout */
+  #app{display:flex;flex-direction:column;height:100%}
+  header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--brand);color:#fff;padding-top:max(10px,env(safe-area-inset-top))}
+  header .logo{font-size:20px;color:#fff}
+  header select{flex:1;min-width:0;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 10px}
+  header select option{color:#000}
+  header button{background:none;border:0;color:#fff;opacity:.8;cursor:pointer}
+  main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+  nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;padding:10px 4px 8px;font-size:12px;color:var(--muted);cursor:pointer;position:relative}
+  nav button b{display:block;font-size:20px;line-height:1.1}
+  nav button.on{color:var(--accent);font-weight:600}
+  .badge{position:absolute;top:4px;left:55%;background:var(--bad);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px}
+  .page{padding:14px;max-width:820px;margin:0 auto}
+  h2{font-size:18px;margin:4px 0 12px}
+  h3{font-size:15px;margin:16px 0 8px}
+  .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+  .btn.sec{background:#eef0f4;color:var(--ink)}
+  .btn.bad{background:#fde8e8;color:var(--bad)}
+  .btn.full{width:100%}
+  .btn:disabled{opacity:.5;cursor:default}
+  .muted{color:var(--muted);font-size:13px}
+  .err{color:var(--bad);font-size:13px;margin-top:8px}
+  .ok{color:var(--accent);font-size:13px;margin-top:8px}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#eef0f4;color:var(--muted);margin-left:4px}
+  .pill.green{background:#dcf5e7;color:#14724a}.pill.red{background:#fde8e8;color:var(--bad)}.pill.amber{background:#fef3c7;color:var(--warn)}
+  .list .item{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .list .item:last-child{border-bottom:0}
+  .avatar{width:40px;height:40px;border-radius:50%;background:#e8ecf5;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--brand);flex:none}
+  .grow{flex:1;min-width:0}
+  .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .unread{background:var(--accent);color:#fff;border-radius:12px;font-size:11px;padding:2px 7px;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:10px 0}
+  .stat{background:#f7f8fb;border-radius:10px;padding:8px 10px}
+  .stat b{display:block;font-size:18px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .bar{height:8px;background:#eef0f4;border-radius:6px;overflow:hidden;margin:8px 0}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  /* chat */
+  #chat{display:flex;flex-direction:column;height:100%}
+  #chat .top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+  #chat .top button{border:0;background:none;font-size:22px;cursor:pointer}
+  #thread{flex:1;overflow:auto;padding:12px;background:#ece5dd}
+  .msg{max-width:82%;padding:8px 10px;border-radius:12px;margin:4px 0;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+  .msg.in{background:var(--in);margin-right:auto;border-top-left-radius:4px}
+  .msg.out{background:var(--out);margin-left:auto;border-top-right-radius:4px}
+  .msg small{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:2px}
+  #chat .compose{background:var(--card);border-top:1px solid var(--line);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  #chat .compose .row{align-items:flex-end}
+  #chat textarea{min-height:44px;max-height:140px}
+  .chips{display:flex;gap:6px;overflow:auto;padding-bottom:6px}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:13px;cursor:pointer;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .window{font-size:12px;padding:6px 12px;background:#fef3c7;color:var(--warn)}
+  [dir=auto]{unicode-bidi:plaintext}
+  #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90%}
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <form class="box" id="loginForm">
+    <div class="logo">Waz<span>ap</span></div>
+    <p class="muted">Campagnes WhatsApp & inbox pour vos marques.</p>
+    <label for="pw">Mot de passe</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div style="height:14px"></div>
+    <button class="btn full" type="submit">Se connecter</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">Waz<span>ap</span></div>
+    <select id="brandSel" aria-label="Marque"></select>
+    <button id="logoutBtn" title="Déconnexion">⎋</button>
+  </header>
+  <main id="main"></main>
+  <nav>
+    <button data-tab="inbox" class="on"><b>💬</b>Inbox<span id="unreadBadge" class="badge hidden"></span></button>
+    <button data-tab="customers"><b>👥</b>Clients</button>
+    <button data-tab="campaigns"><b>📣</b>Campagnes</button>
+    <button data-tab="brands"><b>⚙️</b>Marques</button>
+  </nav>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const state = { brands: [], brand: null, tab: 'inbox', chat: null, me: null, poll: null };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtTime = (t) => {
+    if (!t) return '';
+    const d = new Date(t * 1000), n = new Date();
+    return d.toDateString() === n.toDateString()
+      ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  };
+  const fmtPhone = (p) => p && p.startsWith('212') ? '0' + p.slice(3) : (p ? '+' + p : '');
+  const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), 3500); };
+
+  async function api(path, body) {
+    const opt = { headers: { 'x-wazap': '1' }, credentials: 'same-origin' };
+    if (body !== undefined) { opt.method = 'POST'; opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    const r = await fetch(path, opt);
+    if (r.status === 401 && path !== '/api/login') { showLogin(); throw new Error('Session expirée'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('Erreur ' + r.status));
+    return j;
+  }
+
+  /* ---------- auth ---------- */
+  function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); clearInterval(state.poll); }
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('#loginErr').textContent = '';
+    try { await api('/api/login', { password: $('#pw').value }); $('#pw').value = ''; boot(); }
+    catch (err) { $('#loginErr').textContent = err.message; }
+  });
+  $('#logoutBtn').onclick = async () => { await api('/api/logout', {}).catch(() => {}); showLogin(); };
+
+  async function boot() {
+    try { state.me = await api('/api/me'); } catch (e) { return showLogin(); }
+    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+    await loadBrands();
+    if (!state.brands.length) state.tab = 'brands';
+    go(state.tab);
+    clearInterval(state.poll);
+    state.poll = setInterval(tick, 8000);
+  }
+
+  async function loadBrands() {
+    const { brands } = await api('/api/brands');
+    state.brands = brands;
+    const saved = Number(localStorage.getItem('wz_brand'));
+    state.brand = brands.find((b) => b.id === saved) || brands[0] || null;
+    $('#brandSel').innerHTML = brands.length
+      ? brands.map((b) => `<option value="${b.id}" ${state.brand && b.id === state.brand.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')
+      : '<option>Aucune marque</option>';
+  }
+  $('#brandSel').onchange = (e) => {
+    state.brand = state.brands.find((b) => b.id === Number(e.target.value));
+    try { localStorage.setItem('wz_brand', state.brand.id); } catch (_) {}
+    state.chat = null; go(state.tab);
+  };
+
+  /* ---------- nav ---------- */
+  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => { state.chat = null; go(b.dataset.tab); });
+  function go(tab) {
+    state.tab = tab;
+    document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    if (!state.brand && tab !== 'brands') { $('#main').innerHTML = `<div class="page"><div class="card">Ajoutez d'abord une marque dans <b>⚙️ Marques</b>.</div></div>`; return; }
+    ({ inbox: renderInbox, customers: renderCustomers, campaigns: renderCampaigns, brands: renderBrands })[tab]();
+  }
+  async function tick() {
+    if (document.hidden || !state.brand) return;
+    if (state.chat) return loadThread(true);
+    if (state.tab === 'inbox') return renderInbox(true);
+    if (state.tab === 'campaigns') return renderCampaigns(true);
+  }
+
+  /* ---------- inbox ---------- */
+  async function renderInbox(silent) {
+    if (state.chat) return;
+    if (!silent) $('#main').innerHTML = '<div class="page muted">Chargement…</div>';
+    let data;
+    try { data = await api('/api/conversations?brand=' + state.brand.id); } catch (e) { return; }
+    if (state.tab !== 'inbox' || state.chat) return;
+    const unread = data.conversations.reduce((n, c) => n + (c.unread ? 1 : 0), 0);
+    const badge = $('#unreadBadge'); badge.textContent = unread; badge.classList.toggle('hidden', !unread);
+    $('#main').innerHTML = `<div class="page">
+      <h2>Inbox — ${esc(state.brand.name)}</h2>
+      <div class="card list">${data.conversations.length ? data.conversations.map((c) => `
+        <div class="item" data-phone="${esc(c.phone)}">
+          <div class="avatar">${esc((c.name || '?').trim().charAt(0).toUpperCase() || '?')}</div>
+          <div class="grow">
+            <div class="ell"><b dir="auto">${esc(c.name || fmtPhone(c.phone))}</b>${c.grp ? `<span class="pill">${esc(c.grp)}</span>` : ''}</div>
+            <div class="ell muted" dir="auto">${esc(c.last_body)}</div>
+          </div>
+          <div style="text-align:right"><div class="muted">${fmtTime(c.last_at)}</div>${c.unread ? `<span class="unread">${c.unread}</span>` : ''}</div>
+        </div>`).join('') : '<div class="muted">Aucune conversation pour l’instant. Les réponses à vos campagnes apparaîtront ici.</div>'}
+      </div></div>`;
+    document.querySelectorAll('.item[data-phone]').forEach((el) => el.onclick = () => openChat(el.dataset.phone));
+  }
+
+  function openChat(phone) {
+    state.chat = { phone };
+    const quick = String(state.brand.quick_replies || '').split('\n').map((s) => s.trim()).filter(Boolean);
+    $('#main').innerHTML = `<div id="chat">
+      <div class="top"><button id="back" aria-label="Retour">←</button><div class="grow"><b id="chatName" dir="auto">${esc(fmtPhone(phone))}</b><div class="muted">${esc(fmtPhone(phone))}</div></div>
+        <a class="btn sec" href="tel:+${esc(phone)}">📞</a></div>
+      <div id="window" class="window hidden"></div>
+      <div id="thread"></div>
+      <div class="compose">
+        ${quick.length ? `<div class="chips">${quick.map((q, i) => `<button class="chip" data-q="${i}" dir="auto">${esc(q)}</button>`).join('')}</div>` : ''}
+        <div class="row"><textarea id="replyBox" dir="auto" placeholder="Écrire un message…"></textarea><button id="sendBtn" class="btn" style="flex:none">Envoyer</button></div>
+        <div id="sendErr" class="err"></div>
+      </div></div>`;
+    $('#back').onclick = () => { state.chat = null; renderInbox(); };
+    document.querySelectorAll('.chip').forEach((c) => c.onclick = () => { $('#replyBox').value = quick[Number(c.dataset.q)]; $('#replyBox').focus(); });
+    $('#sendBtn').onclick = sendReply;
+    loadThread();
+  }
+
+  async function loadThread(silent) {
+    const phone = state.chat && state.chat.phone;
+    if (!phone) return;
+    let d;
+    try { d = await api(`/api/messages?brand=${state.brand.id}&phone=${encodeURIComponent(phone)}`); } catch (e) { return; }
+    if (!state.chat || state.chat.phone !== phone) return;
+    if (d.name) $('#chatName').textContent = d.name;
+    const th = $('#thread');
+    const atBottom = th.scrollHeight - th.scrollTop - th.clientHeight < 60;
+    const key = d.messages.length + ':' + (d.messages.at(-1)?.created_at || 0) + ':' + (d.messages.at(-1)?.status || '');
+    if (!silent || key !== state.chat.key) {
+      state.chat.key = key;
+      const tick = (s) => s === 'read' ? ' ✓✓' : s === 'delivered' ? ' ✓✓' : s === 'sent' ? ' ✓' : s === 'failed' ? ' ⚠️' : '';
+      th.innerHTML = d.messages.map((m) => `<div class="msg ${m.direction}" dir="auto">${esc(m.body)}<small>${fmtTime(m.created_at)}${m.direction === 'out' ? `<span style="color:${m.status === 'read' ? '#34b7f1' : 'inherit'}">${tick(m.status)}</span>` : ''}</small></div>`).join('');
+      if (!silent || atBottom) th.scrollTop = th.scrollHeight;
+    }
+    const open = d.last_in_at && (Date.now() / 1000 - d.last_in_at) < 86400;
+    const w = $('#window');
+    if (!open) { w.textContent = '⏳ Plus de 24h depuis son dernier message : vous ne pouvez pas lui écrire librement (règle WhatsApp).'; w.classList.remove('hidden'); }
+    else { const h = Math.max(0, Math.floor((86400 - (Date.now() / 1000 - d.last_in_at)) / 3600)); w.textContent = `Fenêtre ouverte encore ~${h}h pour répondre.`; w.classList.toggle('hidden', h > 4); }
+  }
+
+  async function sendReply() {
+    const text = $('#replyBox').value.trim(); if (!text) return;
+    $('#sendBtn').disabled = true; $('#sendErr').textContent = '';
+    try { await api('/api/messages', { brand_id: state.brand.id, phone: state.chat.phone, text }); $('#replyBox').value = ''; await loadThread(); }
+    catch (e) { $('#sendErr').textContent = e.message; }
+    $('#sendBtn').disabled = false;
+  }
+
+  /* ---------- customers ---------- */
+  async function renderCustomers() {
+    $('#main').innerHTML = `<div class="page">
+      <h2>Clients — ${esc(state.brand.name)}</h2>
+      <div class="card">
+        <h3 style="margin-top:0">Importer (CSV)</h3>
+        <p class="muted">Export Shopify, YouCan, Excel (enregistrer en CSV)… Colonnes reconnues : nom / prénom, téléphone, groupe. Les numéros sont nettoyés (06…, +212…, 00212…) et les doublons fusionnés.</p>
+        <div class="row"><div><label>Fichier CSV</label><input type="file" id="csv" accept=".csv,text/csv"></div>
+        <div><label>Groupe par défaut</label><input id="defGroup" placeholder="ex : VIP, Achat1, Ancien pack"></div></div>
+        <div style="height:10px"></div><button class="btn" id="importBtn">Importer</button>
+        <div id="importMsg" class="muted" style="margin-top:8px"></div>
+      </div>
+      <div class="card"><div id="cstats" class="stats"></div>
+        <div class="row"><input id="csearch" placeholder="Rechercher nom ou numéro"><select id="cgroup"><option value="*">Tous les groupes</option></select></div>
+        <div id="clist" style="margin-top:10px"></div></div></div>`;
+    $('#importBtn').onclick = importCsv;
+    let h; $('#csearch').oninput = () => { clearTimeout(h); h = setTimeout(loadCustomers, 300); };
+    $('#cgroup').onchange = loadCustomers;
+    loadCustomers(true);
+  }
+
+  async function loadCustomers(first) {
+    const q = encodeURIComponent($('#csearch').value || ''), g = encodeURIComponent($('#cgroup').value || '*');
+    const d = await api(`/api/customers?brand=${state.brand.id}&q=${q}&group=${g}`);
+    const groups = {}; let total = 0, stops = 0;
+    d.stats.forEach((s) => { total += s.n; if (s.status === 'stop') stops += s.n; else groups[s.grp || '(sans groupe)'] = (groups[s.grp || '(sans groupe)'] || 0) + s.n; });
+    $('#cstats').innerHTML = `<div class="stat"><b>${total}</b><span>Total</span></div>` +
+      Object.entries(groups).map(([k, v]) => `<div class="stat"><b>${v}</b><span>${esc(k)}</span></div>`).join('') +
+      `<div class="stat"><b>${stops}</b><span>STOP</span></div>`;
+    if (first) {
+      const sel = $('#cgroup');
+      Object.keys(groups).forEach((k) => { const o = document.createElement('option'); o.value = k === '(sans groupe)' ? '' : k; o.textContent = k; sel.appendChild(o); });
+    }
+    $('#clist').innerHTML = d.rows.length ? `<table><tr><th>Nom</th><th>Téléphone</th><th>Groupe</th><th></th></tr>${d.rows.map((r) => `
+      <tr><td dir="auto">${esc(r.name)}</td><td>${esc(fmtPhone(r.phone))}</td><td>${esc(r.grp)}</td>
+      <td>${r.status === 'stop' ? '<span class="pill red">STOP</span>' : ''}</td></tr>`).join('')}</table>
+      ${d.rows.length === 100 ? '<p class="muted">100 premiers résultats. Utilisez la recherche.</p>' : ''}` : '<p class="muted">Aucune cliente.</p>';
+  }
+
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    const first = text.split('\n')[0] || '';
+    const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.includes('\t') && !first.includes(',') ? '\t' : ',');
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter((r) => r.some((c) => String(c).trim()));
+  }
+
+  function mapRows(rows) {
+    const h = rows[0].map((x) => String(x).toLowerCase().trim());
+    const find = (re) => h.map((x, i) => re.test(x) ? i : -1).filter((i) => i >= 0);
+    const phoneIdx = find(/t[ée]l|phone|mobile|gsm|whats|num[ée]ro|هاتف|رقم/);
+    if (!phoneIdx.length) return rows.map((r) => ({ name: r[0], phone: r[1], group: r[2] }));
+    const firstIdx = find(/first|pr[ée]nom/), lastIdx = find(/^last|^nom de famille|last name/);
+    const nameIdx = find(/^nom$|name|client|customer|الاسم|السمية/).filter((i) => !lastIdx.includes(i));
+    const grpIdx = find(/groupe|group|segment|tag/);
+    return rows.slice(1).map((r) => ({
+      name: firstIdx.length ? [r[firstIdx[0]], lastIdx.length ? r[lastIdx[0]] : ''].join(' ').trim() : (nameIdx.length ? r[nameIdx[0]] : ''),
+      phone: phoneIdx.map((i) => r[i]).find((v) => v && String(v).replace(/\D/g, '').length >= 9) || '',
+      group: grpIdx.length ? r[grpIdx[0]] : '',
+    }));
+  }
+
+  async function importCsv() {
+    const f = $('#csv').files[0]; const msg = $('#importMsg');
+    if (!f) return (msg.textContent = 'Choisissez un fichier CSV.');
+    const rows = mapRows(parseCSV(await f.text()));
+    if (!rows.length) return (msg.textContent = 'Fichier vide.');
+    $('#importBtn').disabled = true;
+    let valid = 0, invalid = 0, dup = 0;
+    for (let i = 0; i < rows.length; i += 300) {
+      msg.textContent = `Import… ${Math.min(i + 300, rows.length)} / ${rows.length}`;
+      try {
+        const r = await api('/api/customers/import', { brand_id: state.brand.id, group: $('#defGroup').value, rows: rows.slice(i, i + 300) });
+        valid += r.valid; invalid += r.invalid; dup += r.duplicates;
+      } catch (e) { msg.textContent = 'Erreur : ' + e.message; $('#importBtn').disabled = false; return; }
+    }
+    msg.innerHTML = `<span class="ok">✅ ${valid} numéros importés/mis à jour</span> · ❌ ${invalid} invalides · 🔁 ${dup} doublons dans le fichier`;
+    $('#importBtn').disabled = false;
+    loadCustomers();
+  }
+
+  /* ---------- campaigns ---------- */
+  async function renderCampaigns(silent) {
+    let d, cs;
+    try { [d, cs] = await Promise.all([api('/api/campaigns?brand=' + state.brand.id), silent ? null : api(`/api/customers?brand=${state.brand.id}&group=*`)]); } catch (e) { return; }
+    if (state.tab !== 'campaigns') return;
+    const listHtml = d.campaigns.length ? d.campaigns.map((k) => {
+      const pct = k.total ? Math.round((k.sent + k.failed) / k.total * 100) : 0;
+      const pillCls = { sending: 'green', paused: 'amber', done: '', draft: 'amber', cancelled: 'red' }[k.status] || '';
+      const label = { sending: 'En cours', paused: 'En pause', done: 'Terminée', draft: 'Brouillon', cancelled: 'Annulée' }[k.status] || k.status;
+      const rate = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(k.name)}</b><span class="pill ${pillCls}">${label}</span></div>
+        <div class="muted">${esc(k.template_name)} · ${k.grp ? 'Groupe ' + esc(k.grp) : 'Tous les groupes'} · ${fmtTime(k.created_at)}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="stats">
+          <div class="stat"><b>${k.total}</b><span>Ciblées</span></div>
+          <div class="stat"><b>${k.sent}</b><span>Envoyés</span></div>
+          <div class="stat"><b>${k.delivered}</b><span>Reçus ${rate(k.delivered, k.sent)}</span></div>
+          <div class="stat"><b>${k.read}</b><span>Lus ${rate(k.read, k.delivered)}</span></div>
+          <div class="stat"><b>${k.replies}</b><span>Réponses ${rate(k.replies, k.delivered)}</span></div>
+          <div class="stat"><b>${k.failed}</b><span>Échecs</span></div>
+        </div>
+        <div class="muted">Coût Meta estimé : ≈ ${(k.sent * d.cost).toFixed(2)} $ envoyé${k.pending ? ` · reste ≈ ${(k.pending * d.cost).toFixed(2)} $` : ''}</div>
+        ${k.note ? `<div class="err">${esc(k.note)}</div>` : ''}
+        <div class="row" style="margin-top:10px">
+          ${k.status === 'draft' ? `<button class="btn" data-act="start" data-id="${k.id}">🚀 Lancer (${k.total})</button>` : ''}
+          ${k.status === 'paused' ? `<button class="btn" data-act="start" data-id="${k.id}">▶️ Reprendre</button>` : ''}
+          ${k.status === 'sending' ? `<button class="btn sec" data-act="pause" data-id="${k.id}">⏸ Pause</button>` : ''}
+          ${['draft', 'paused', 'sending'].includes(k.status) ? `<button class="btn bad" data-act="cancel" data-id="${k.id}">Annuler</button>` : ''}
+        </div></div>`;
+    }).join('') : '<div class="card muted">Aucune campagne.</div>';
+
+    if (silent) { const l = $('#camplist'); if (l) { l.innerHTML = listHtml; bindCampaignActions(); } return; }
+
+    const groups = [...new Set(cs.stats.filter((s) => s.status === 'ok').map((s) => s.grp || ''))];
+    $('#main').innerHTML = `<div class="page">
+      <h2>Campagnes — ${esc(state.brand.name)}</h2>
+      <div class="card">
+        <h3 style="margin-top:0">Nouvelle campagne</h3>
+        <label>Nom</label><input id="kname" placeholder="ex : Prix Communauté Décembre">
+        <div class="row">
+          <div><label>Groupe</label><select id="kgrp"><option value="">Tous</option>${groups.filter(Boolean).map((g) => `<option>${esc(g)}</option>`).join('')}</select></div>
+          <div><label>Exclure si contactée il y a moins de (jours)</label><input id="kdays" type="number" value="7" min="0"></div>
+        </div>
+        <div class="row">
+          <div><label>Template (nom exact dans Meta)</label><input id="ktpl" value="${esc(state.brand.template_name || '')}"></div>
+          <div><label>Langue</label><input id="klang" value="${esc(state.brand.template_lang || 'ar')}"></div>
+        </div>
+        <p class="muted">La campagne est créée en brouillon : vous voyez le nombre de clientes et le coût avant de lancer. Envoi automatique par vagues (${esc(state.brand.per_minute || 20)}/min, max ${esc(state.brand.daily_limit || 250)}/24h).</p>
+        <button class="btn" id="kcreate">Créer le brouillon</button><div id="kerr" class="err"></div>
+      </div>
+      <div id="camplist">${listHtml}</div></div>`;
+    $('#kcreate').onclick = async () => {
+      $('#kerr').textContent = '';
+      try {
+        const r = await api('/api/campaigns', { brand_id: state.brand.id, name: $('#kname').value || 'Campagne', grp: $('#kgrp').value,
+          template_name: $('#ktpl').value, template_lang: $('#klang').value, exclude_days: Number($('#kdays').value) });
+        toast(`Brouillon créé : ${r.total} clientes · ≈ ${r.cost_usd} $`);
+        renderCampaigns();
+      } catch (e) { $('#kerr').textContent = e.message; }
+    };
+    bindCampaignActions();
+  }
+  function bindCampaignActions() {
+    document.querySelectorAll('[data-act]').forEach((b) => b.onclick = async () => {
+      const act = b.dataset.act;
+      if (act === 'start' && !confirm('Lancer l’envoi ? Les messages partiront automatiquement par vagues.')) return;
+      if (act === 'cancel' && !confirm('Annuler la campagne ? Les messages non envoyés seront supprimés.')) return;
+      try { await api('/api/campaigns/state', { id: Number(b.dataset.id), action: act }); renderCampaigns(true); toast(act === 'start' ? 'Lancée 🚀 premier envoi dans moins d’une minute' : 'OK'); }
+      catch (e) { toast(e.message); }
+    });
+  }
+
+  /* ---------- brands ---------- */
+  function renderBrands(editId) {
+    const b = state.brands.find((x) => x.id === editId) || (editId === 'new' ? {} : (state.brand || {}));
+    const isNew = !b.id;
+    $('#main').innerHTML = `<div class="page">
+      <h2>Marques</h2>
+      <div class="card">
+        <div class="row" style="align-items:center"><b>${isNew ? 'Nouvelle marque' : 'Modifier : ' + esc(b.name)}</b>
+        ${!isNew ? '<button class="btn sec" id="newBrand" style="flex:none">+ Nouvelle</button>' : ''}</div>
+        <label>Nom de la marque</label><input id="bname" value="${esc(b.name)}">
+        <div class="row">
+          <div><label>Phone number ID (Meta)</label><input id="bpid" inputmode="numeric" value="${esc(b.phone_number_id)}"></div>
+          <div><label>WhatsApp Business Account ID</label><input id="bwaba" inputmode="numeric" value="${esc(b.waba_id)}"></div>
+        </div>
+        <label>Token d'accès permanent ${b.has_token ? '<span class="pill green">enregistré</span>' : '<span class="pill amber">manquant</span>'}</label>
+        <input id="btoken" type="password" autocomplete="off" placeholder="${b.has_token ? 'Laisser vide pour garder le token actuel' : 'Collez le token System User'}">
+        <p class="muted">Le token est chiffré dans la base. Il n'est jamais réaffiché.</p>
+        <div class="row">
+          <div><label>Template par défaut</label><input id="btpl" value="${esc(b.template_name)}" placeholder="ex : lavendi_communaute"></div>
+          <div><label>Langue du template</label><input id="blang" value="${esc(b.template_lang || 'ar')}"></div>
+        </div>
+        <div class="row">
+          <div><label>Limite / 24h (Meta)</label><input id="blimit" type="number" value="${esc(b.daily_limit || 250)}"></div>
+          <div><label>Messages / minute</label><input id="bpm" type="number" max="35" value="${esc(b.per_minute || 20)}"></div>
+        </div>
+        <label>Réponse automatique quand elle clique sur un bouton de l'offre</label>
+        <textarea id="bauto" dir="auto">${esc(b.auto_reply ?? 'زوين 💜 باش نوجدو ليك الكوموند ديالك، عطينا عافاك:\n1️⃣ السمية الكاملة\n2️⃣ المدينة\n3️⃣ العنوان\n\n💳 الخلاص عند الاستلام · 📦 باكاج ديسكري')}</textarea>
+        <label>Réponse au STOP</label>
+        <textarea id="bstop" dir="auto">${esc(b.stop_reply ?? 'مفهوم 💜 ما غاديش توصلك ميساجات بحال هادي من دابا. شكراً على الثقة ديالك!')}</textarea>
+        <label>Réponses rapides (une par ligne)</label>
+        <textarea id="bquick" dir="auto" placeholder="Une réponse par ligne">${esc(b.quick_replies ?? 'شكراً 💜 الكوموند ديالك تسجلات، غادي نعيطو ليك قبل التوصيل.\nالتوصيل كياخد 24 حتى 72 ساعة حسب المدينة 🚚\nالخلاص عند الاستلام 💳 وباكاج ديسكري 📦')}</textarea>
+        <div style="height:12px"></div>
+        <button class="btn" id="bsave">Enregistrer</button> <span id="bmsg"></span>
+      </div>
+      ${!isNew ? `<div class="card"><h3 style="margin-top:0">Tester l'envoi</h3>
+        <div class="row"><input id="tphone" placeholder="Votre numéro (06…)"><button class="btn sec" id="tbtn" style="flex:none">Envoyer le template</button></div>
+        <div id="tmsg"></div></div>` : ''}
+      <div class="card"><h3 style="margin-top:0">Webhook Meta</h3>
+        <p class="muted">Dans votre app Meta → WhatsApp → Configuration → Webhook :</p>
+        <label>Callback URL</label><input readonly value="${esc(state.me.webhook)}" onclick="this.select()">
+        <p class="muted">Verify token : la valeur de <code>WEBHOOK_VERIFY_TOKEN</code> mise dans Cloudflare. Abonnez-vous au champ <b>messages</b>.</p></div>
+      ${state.brands.length > 1 ? `<div class="card"><h3 style="margin-top:0">Toutes les marques</h3>${state.brands.map((x) => `<div class="list"><div class="item" data-edit="${x.id}"><div class="avatar">${esc(x.name.charAt(0))}</div><div class="grow">${esc(x.name)}</div><span class="pill ${x.has_token ? 'green' : 'amber'}">${x.has_token ? 'OK' : 'token manquant'}</span></div></div>`).join('')}</div>` : ''}
+    </div>`;
+    if ($('#newBrand')) $('#newBrand').onclick = () => renderBrands('new');
+    document.querySelectorAll('[data-edit]').forEach((el) => el.onclick = () => renderBrands(Number(el.dataset.edit)));
+    $('#bsave').onclick = async () => {
+      $('#bmsg').textContent = '';
+      try {
+        const r = await api('/api/brands', { id: b.id, name: $('#bname').value, phone_number_id: $('#bpid').value, waba_id: $('#bwaba').value,
+          token: $('#btoken').value, template_name: $('#btpl').value, template_lang: $('#blang').value, daily_limit: Number($('#blimit').value),
+          per_minute: Number($('#bpm').value), auto_reply: $('#bauto').value, stop_reply: $('#bstop').value, quick_replies: $('#bquick').value });
+        await loadBrands();
+        state.brand = state.brands.find((x) => x.id === r.id) || state.brand;
+        try { localStorage.setItem('wz_brand', state.brand.id); } catch (_) {}
+        $('#brandSel').value = state.brand.id;
+        toast('Enregistré ✅'); renderBrands(r.id);
+      } catch (e) { $('#bmsg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+    if ($('#tbtn')) $('#tbtn').onclick = async () => {
+      $('#tmsg').textContent = '';
+      try { await api('/api/brands/test', { brand_id: b.id, phone: $('#tphone').value }); $('#tmsg').innerHTML = '<div class="ok">✅ Envoyé ! Vérifiez WhatsApp et cliquez un bouton pour tester la réponse auto.</div>'; }
+      catch (e) { $('#tmsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    };
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
