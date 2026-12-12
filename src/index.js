@@ -581,11 +581,14 @@ async function callWa(brand, body) {
     fatal: res.status === 401 || FATAL_CODES.includes(err.code),
   };
 }
-function sendTemplate(brand, phone, name, template, lang) {
-  return callWa(brand, {
-    messaging_product: 'whatsapp', to: phone, type: 'template',
-    template: { name: template, language: { code: lang || 'ar' }, components: [{ type: 'body', parameters: [{ type: 'text', text: name }] }] },
-  });
+async function sendTemplate(brand, phone, name, template, lang) {
+  const base = { messaging_product: 'whatsapp', to: phone, type: 'template' };
+  const r = await callWa(brand, { ...base, template: { name: template, language: { code: lang || 'ar' }, components: [{ type: 'body', parameters: [{ type: 'text', text: name }] }] } });
+  // 132000 = parameter count mismatch: the template has no {{1}} (e.g. hello_world) → resend without the first name
+  if (!r.ok && /^132000\b/.test(r.error)) {
+    return callWa(brand, { ...base, template: { name: template, language: { code: lang || 'ar' } } });
+  }
+  return r;
 }
 function sendText(brand, phone, text) {
   return callWa(brand, { messaging_product: 'whatsapp', to: phone, type: 'text', text: { body: text } });
